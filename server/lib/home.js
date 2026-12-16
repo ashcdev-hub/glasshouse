@@ -2461,7 +2461,10 @@ function iconPath(id, cb) {
     var hit = null;
     (apps || []).forEach(function (a) { if (a.id === id) hit = a.icon; });
     // The path is the app's own word for its icon: only an image is served.
-    cb(hit && /\.png$/i.test(hit) ? hit : null);
+    // Developer-installed apps report a bare filename (or none) here; resolve
+    // those on disk like the dashboard's app icons do.
+    if (hit && /\.png$/i.test(hit) && hit.charAt(0) === '/') return cb(hit);
+    try { require('./apps').getIconPath(id, cb); } catch (e) { cb(null); }
   });
 }
 
