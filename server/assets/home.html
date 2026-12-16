@@ -138,6 +138,12 @@ body{font-family:'Manrope',sans-serif;color:#ece7df;-webkit-font-smoothing:antia
    which is sized for the digits alone. */
 #mer{font-size:.28em;letter-spacing:0;margin-left:.1em;opacity:.75;font-weight:400}
 #date{margin-top:22px;font-size:28px;color:#a39d93;white-space:nowrap}
+/* Local patch: the date centred under the clock (the clock text centred in
+   #when too, so the two share a centre at any hour width), and the weather
+   line centred under the temperature. */
+#now #clock{text-align:center}
+#now #date{text-align:center}
+#now #wxLine{text-align:center}
 /* The remote's battery after the date, while the layout's remoteBattery and
    its level show it: a remote's outline and the percentage, warm orange once
    low (not the accent, which a chosen colour replaces). */
@@ -233,6 +239,18 @@ body{font-family:'Manrope',sans-serif;color:#ece7df;-webkit-font-smoothing:antia
 .alternative.pv-medium #now #preview.info:not(.full),.alternative.pv-large #now #preview.info:not(.full){margin-left:auto}
 .pv-medium #rows{top:454px}
 .pv-large #rows{top:526px}
+/* Centred modal preview (local patch): the picture at the centre of the
+   screen with what it shows beside it, over a dim that takes no clicks.
+   The tile-filling and fullscreen previews keep their own layouts. */
+#now.previewing{z-index:70}
+#now.previewing:before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:59;pointer-events:none}
+#now.previewing #preview.on:not(.intile):not(.full){position:fixed;left:50%;top:50%;width:640px;height:360px;margin:0;
+  -webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);z-index:60;
+  background:#000;box-shadow:0 30px 80px rgba(0,0,0,.65)}
+#now.previewing #preview.on:not(.intile):not(.full) video{width:640px;height:360px}
+#now.previewing #preview.on:not(.intile):not(.full) #pvNote{right:auto;width:640px;line-height:360px}
+#now.previewing #preview.on:not(.intile):not(.full) #pvName{display:none}
+#now.previewing #preview.info:not(.intile):not(.full) #pvInfo{display:none}
 #rows .tile.live{background:transparent}
 .tile.live>div{position:relative;z-index:1}
 .row .tile.live{opacity:1}
@@ -2766,8 +2784,9 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
     $('wxTemp').textContent = Math.round(w.temp) + '°';
     $('wxCity').textContent = w.city || '';
     $('wxCond').textContent = wxLabel(w.condition);
-    // Open-Meteo's data is CC BY 4.0: credited wherever it is shown.
-    $('wxCredit').textContent = w.source === 'internet' ? t('home.weather.credit', 'Weather data by Open-Meteo.com') : '';
+    // Open-Meteo's data is CC BY 4.0; the credit line is suppressed on this
+    // TV by a local patch (the element hides itself while empty).
+    $('wxCredit').textContent = '';
     $('weather').className = '';
   }
 
